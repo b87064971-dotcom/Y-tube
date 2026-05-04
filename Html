@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0">
+
+<div id="player"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// 🎥 Separate pools for each creator
+const sbeev = [
+  "j4A_2Ia0OHg",
+  "Sbeev_ID_2",
+  "Sbeev_ID_3",
+  "Sbeev_ID_4"
+];
+
+const lordblox = [
+  "LordBlox_ID_1",
+  "LordBlox_ID_2",
+  "LordBlox_ID_3",
+  "LordBlox_ID_4"
+];
+
+const ironcan = [
+  "IronCan_ID_1",
+  "IronCan_ID_2",
+  "IronCan_ID_3",
+  "IronCan_ID_4"
+];
+
+// rotation order
+const creators = [sbeev, lordblox, ironcan];
+let currentCreatorIndex = 0;
+
+let player;
+let isPlaying = false;
+let lastVideo = null;
+
+function getNextVideo() {
+  const pool = creators[currentCreatorIndex];
+
+  let next;
+  do {
+    next = pool[Math.floor(Math.random() * pool.length)];
+  } while (next === lastVideo);
+
+  lastVideo = next;
+
+  // move to next creator
+  currentCreatorIndex = (currentCreatorIndex + 1) % creators.length;
+
+  return next;
+}
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    height: '315',
+    width: '100%',
+    videoId: getNextVideo(),
+    playerVars: {
+      autoplay: 1,
+      mute: 1
+    },
+    events: {
+      'onStateChange': onPlayerStateChange
+    }
+  });
+}
+
+function onPlayerStateChange(event) {
+  if (event.data === YT.PlayerState.PLAYING) {
+    isPlaying = true;
+  } else {
+    isPlaying = false;
+  }
+}
+
+// ⏱️ Switch every 60 sec ONLY if not watching
+setInterval(() => {
+  if (!isPlaying && player) {
+    player.loadVideoById(getNextVideo());
+  }
+}, 60000);
+
+</script>
+
+</body>
+</html>
